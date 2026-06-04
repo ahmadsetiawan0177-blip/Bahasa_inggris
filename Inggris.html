@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Simulator - Kisi-kisi Terintegrasi</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-indigo-200">
+          <i class="fa-solid fa-graduation-cap text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 leading-tight">SimuEnglish</h1>
+          <p class="text-xs text-slate-500 font-medium">Aplikasi Latihan Kisi-Kisi Bahasa Inggris</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2">
+        <button id="btn-cheatsheet" class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors flex items-center gap-1.5">
+          <i class="fa-solid fa-book-open"></i>
+          <span>Rangkuman Materi</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-grow max-w-5xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center">
+    
+    <!-- SECTION 1: LOBBY & CONFIGURATION -->
+    <section id="lobby-panel" class="bg-white rounded-2xl shadow-xl shadow-slate-100 border border-slate-100 p-6 sm:p-8 space-y-8 animate-fade-in">
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <span class="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase">Interactive Practice Tool</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Uji Kesiapan Ujian Bahasa Inggris Anda</h2>
+        <p class="text-slate-600 text-sm sm:text-base">Materi simulator ini disesuaikan 100% dengan kisi-kisi catatan Anda: Expository, Analytical Exposition, Narrative, Report Text, Grammar, dan Opinion.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50 p-5 sm:p-6 rounded-xl border border-slate-200">
+        <!-- Setup Mode Soal -->
+        <div class="space-y-4">
+          <h3 class="font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-indigo-600"></i> Atur Jumlah Soal
+          </h3>
+          <div class="space-y-2">
+            <label class="text-xs text-slate-500 flex justify-between font-semibold">
+              <span>Jumlah Pertanyaan Ujian:</span>
+              <span id="question-count-label" class="text-indigo-600 font-bold">15 Soal</span>
+            </label>
+            <input type="range" id="question-count-slider" min="5" max="50" step="5" value="15" class="w-full accent-indigo-600 cursor-pointer">
+            <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+              <span>5 Soal</span>
+              <span>15</span>
+              <span>25</span>
+              <span>35</span>
+              <span>50 Soal (Maksimal)</span>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2">
+            <span class="text-xs text-slate-500 font-semibold block">Pilih Mode Ujian:</span>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="relative flex flex-col p-3 bg-white rounded-lg border border-slate-200 cursor-pointer hover:border-indigo-200 transition-all select-none">
+                <input type="radio" name="quiz-mode" value="practice" checked class="sr-only peer">
+                <div class="peer-checked:text-indigo-600 flex items-center gap-2 mb-1">
+                  <div class="w-4 h-4 rounded-full border border-slate-300 peer-checked:border-indigo-600 flex items-center justify-center">
+                    <div class="w-2 h-2 rounded-full bg-indigo-600 opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                  </div>
+                  <span class="text-xs font-bold">Mode Santai</span>
+                </div>
+                <span class="text-[10px] text-slate-400 leading-tight">Lihat pembahasan / koreksi langsung setelah menjawab soal.</span>
+              </label>
+              <label class="relative flex flex-col p-3 bg-white rounded-lg border border-slate-200 cursor-pointer hover:border-indigo-200 transition-all select-none">
+                <input type="radio" name="quiz-mode" value="exam" class="sr-only peer">
+                <div class="peer-checked:text-indigo-600 flex items-center gap-2 mb-1">
+                  <div class="w-4 h-4 rounded-full border border-slate-300 peer-checked:border-indigo-600 flex items-center justify-center">
+                    <div class="w-2 h-2 rounded-full bg-indigo-600 opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                  </div>
+                  <span class="text-xs font-bold">Mode Simulasi</span>
+                </div>
+                <span class="text-[10px] text-slate-400 leading-tight">Ujian berwaktu, semua jawaban dibahas di akhir halaman skor.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Setup Kategori Soal -->
+        <div class="space-y-4">
+          <h3 class="font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-list-check text-indigo-600"></i> Fokus Cakupan Materi
+          </h3>
+          <p class="text-xs text-slate-500">Pilih topik yang ingin dimasukkan ke dalam paket simulasi soal Anda:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <label class="flex items-center gap-2.5 p-2 bg-white rounded-lg border border-slate-200 hover:bg-slate-100 cursor-pointer">
+              <input type="checkbox" checked value="expository" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+              <span>Expository & Analytical</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2 bg-white rounded-lg border border-slate-200 hover:bg-slate-100 cursor-pointer">
+              <input type="checkbox" checked value="narrative" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+              <span>Narrative Text</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2 bg-white rounded-lg border border-slate-200 hover:bg-slate-100 cursor-pointer">
+              <input type="checkbox" checked value="report" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+              <span>Report Text</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2 bg-white rounded-lg border border-slate-200 hover:bg-slate-100 cursor-pointer">
+              <input type="checkbox" checked value="grammar_vocab" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+              <span>Grammar & Vocabulary</span>
+            </label>
+          </div>
+          <div class="pt-1">
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span>Jumlah database bank soal kami:</span>
+              <span class="font-semibold text-slate-700"><span id="db-total-questions">50</span> Soal Aktif</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+        <button id="btn-start-quiz" class="w-full sm:w-auto px-10 py-4 bg-indigo-600 text-white font-bold rounded-xl shadow-lg shadow-indigo-100 hover:bg-indigo-700 hover:shadow-indigo-200 transform active:scale-95 transition-all text-center flex items-center justify-center gap-3">
+          <i class="fa-solid fa-play"></i> Mulai Simulator Kuis
+        </button>
+      </div>
+    </section>
+
+    <!-- SECTION 2: LIVE QUIZ WINDOW -->
+    <section id="quiz-panel" class="hidden bg-white rounded-2xl shadow-xl shadow-slate-100 border border-slate-100 p-4 sm:p-6 space-y-6">
+      
+      <!-- Top Status & Progress Bar -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg" id="quiz-index-indicator">Pertanyaan 1 / 15</span>
+          <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg hidden" id="correct-count-badge">Benar: 0</span>
+        </div>
+        <div class="flex items-center justify-between w-full sm:w-auto gap-4">
+          <!-- Timer -->
+          <div id="quiz-timer-container" class="flex items-center gap-1.5 text-slate-600 font-bold text-sm bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+            <i class="fa-regular fa-clock text-indigo-600"></i>
+            <span id="quiz-timer">00:00</span>
+          </div>
+          <button id="btn-abort-quiz" class="text-xs font-bold text-rose-500 hover:text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors">
+            Keluar Ujian
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress bar tracker -->
+      <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+        <div id="quiz-progress-fill" class="bg-indigo-600 h-full w-0 transition-all duration-300"></div>
+      </div>
+
+      <!-- Question Box & Reading Passages (If Any) -->
+      <div class="space-y-4">
+        <!-- Tag Category Soal -->
+        <span id="question-category-tag" class="inline-block text-[10px] font-extrabold uppercase tracking-widest text-slate-400">REPORT TEXT</span>
+        
+        <!-- Reading Passage Section -->
+        <div id="passage-container" class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm leading-relaxed text-slate-600 overflow-y-auto max-h-60 font-serif shadow-inner hidden">
+          <!-- Dynamically Injected Passage -->
+        </div>
+
+        <!-- Question Prompt -->
+        <h3 id="question-prompt" class="text-lg font-bold text-slate-900 leading-snug">
+          <!-- Question text -->
+        </h3>
+      </div>
+
+      <!-- Option List -->
+      <div id="options-container" class="grid grid-cols-1 gap-3">
+        <!-- Option Items (Dynamic JS injected) -->
+      </div>
+
+      <!-- Explanation & Next Button (Practice Mode Only) -->
+      <div id="feedback-panel" class="hidden p-4 rounded-xl border space-y-3">
+        <div class="flex items-center gap-2">
+          <i id="feedback-icon" class="fa-solid"></i>
+          <span id="feedback-title" class="font-bold text-sm">Jawaban Anda Salah!</span>
+        </div>
+        <p id="feedback-rationale" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          <!-- Rationale details -->
+        </p>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+        <button id="btn-prev-question" class="px-4 py-2 text-slate-500 hover:text-slate-800 border border-slate-200 rounded-xl text-sm font-semibold hover:bg-slate-50 active:scale-95 transition-all flex items-center gap-1.5 hidden">
+          <i class="fa-solid fa-arrow-left"></i> Kembali
+        </button>
+        <button id="btn-hint" class="px-4 py-2 text-amber-600 hover:bg-amber-50 border border-amber-200 rounded-xl text-sm font-semibold active:scale-95 transition-all flex items-center gap-1.5">
+          <i class="fa-regular fa-lightbulb"></i> Petunjuk
+        </button>
+        <button id="btn-next-question" class="px-6 py-2.5 bg-slate-800 text-white hover:bg-slate-900 rounded-xl text-sm font-semibold active:scale-95 transition-all flex items-center gap-1.5 ml-auto">
+          <span>Lanjut</span> <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- SECTION 3: QUIZ RESULT SCORECARD -->
+    <section id="results-panel" class="hidden bg-white rounded-2xl shadow-xl shadow-slate-100 border border-slate-100 p-6 sm:p-8 space-y-8 animate-fade-in">
+      
+      <!-- Score Circle Header -->
+      <div class="text-center space-y-4">
+        <h2 class="text-2xl font-extrabold text-slate-900">Hasil Evaluasi Simulasi Ujian</h2>
+        <div class="inline-flex relative items-center justify-center">
+          <!-- Circular score layout -->
+          <div class="w-32 h-32 rounded-full border-8 border-slate-100 flex flex-col items-center justify-center bg-slate-50 shadow-inner">
+            <span id="results-score" class="text-4xl font-extrabold text-indigo-600">80</span>
+            <span class="text-slate-400 font-bold text-xs uppercase">Skor Akhir</span>
+          </div>
+          <div class="absolute -bottom-2 bg-indigo-600 text-white text-xs px-3 py-1 rounded-full font-bold shadow" id="results-grade">
+            Lulus
+          </div>
+        </div>
+        <p class="text-sm text-slate-500 max-w-md mx-auto" id="results-summary">
+          Selamat! Anda telah menyelesaikan seluruh paket kuis dengan akurasi yang baik. Tetap pertahankan konsistensi belajarnya!
+        </p>
+      </div>
+
+      <!-- Detailed Breakdown Matrix -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        <div class="bg-slate-50 p-5 rounded-xl border border-slate-100 space-y-3">
+          <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-chart-bar text-indigo-600"></i> Statistik Nilai
+          </h3>
+          <div class="grid grid-cols-2 gap-4 text-xs">
+            <div class="bg-white p-3 rounded-lg border border-slate-100 flex flex-col">
+              <span class="text-slate-400 font-semibold mb-1">Durasi Pengerjaan</span>
+              <span class="text-slate-700 font-bold text-base" id="results-time">04:32</span>
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-slate-100 flex flex-col">
+              <span class="text-slate-400 font-semibold mb-1">Total Soal Dijawab</span>
+              <span class="text-slate-700 font-bold text-base" id="results-total-answered">15 / 15 Soal</span>
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-slate-100 flex flex-col">
+              <span class="text-slate-400 font-semibold mb-1">Jawaban Benar</span>
+              <span class="text-emerald-600 font-bold text-base" id="results-correct-count">12 Benar</span>
+            </div>
+            <div class="bg-white p-3 rounded-lg border border-slate-100 flex flex-col">
+              <span class="text-slate-400 font-semibold mb-1">Jawaban Salah</span>
+              <span class="text-rose-500 font-bold text-base" id="results-wrong-count">3 Salah</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Topic Mastery Grid -->
+        <div class="bg-slate-50 p-5 rounded-xl border border-slate-100 space-y-4">
+          <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-bullseye text-indigo-600"></i> Penguasaan Kategori Materi
+          </h3>
+          <div id="results-mastery-list" class="space-y-3 text-xs">
+            <!-- Mastery item template (will be dynamically created) -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+        <button id="btn-review-questions" class="px-6 py-3 border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold rounded-xl active:scale-95 transition-all text-sm flex items-center justify-center gap-2">
+          <i class="fa-solid fa-magnifying-glass"></i> Tinjau Semua Jawaban
+        </button>
+        <button id="btn-restart-quiz" class="px-8 py-3 bg-indigo-600 text-white hover:bg-indigo-700 font-bold rounded-xl shadow-md active:scale-95 transition-all text-sm flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate"></i> Coba Kuis Lagi
+        </button>
+      </div>
+
+      <!-- Detailed Review Panel (Toggled On Request) -->
+      <div id="detailed-review-container" class="hidden border-t border-slate-200 pt-6 space-y-6">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-indigo-600"></i> Lembar Tinjauan & Pembahasan
+        </h3>
+        <div id="review-list" class="space-y-4">
+          <!-- Review question cards will be injected dynamically -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- MODAL: STUDY MATERIAL / CHEATSHEET -->
+  <dialog id="cheatsheet-modal" class="backdrop:bg-slate-900/40 rounded-2xl shadow-2xl p-0 w-11/12 max-w-2xl border border-slate-100 outline-none">
+    <div class="flex flex-col h-[85vh] sm:h-[70vh]">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-indigo-50">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-book text-indigo-600 text-lg"></i>
+          <h3 class="font-bold text-slate-800 text-base sm:text-lg">Rangkuman Kisi-Kisi Materi Ujian</h3>
+        </div>
+        <button method="dialog" id="btn-close-cheatsheet" class="w-8 h-8 rounded-full bg-white flex items-center justify-center border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-700 transition-colors">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <!-- Modal Content (Scrollable) -->
+      <div class="p-6 overflow-y-auto space-y-6 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> 1. Expository & Analytical Exposition</h4>
+          <p class="pl-3.5"><strong class="text-slate-800">Tujuan Utama:</strong> Mempersuasi atau meyakinkan pembaca bahwa suatu gagasan/masalah adalah hal penting untuk dibahas.</p>
+          <p class="pl-3.5"><strong class="text-slate-800">Struktur Teks:</strong>
+            <br>a. <strong>Thesis:</strong> Pengenalan topik dan posisi penulis.
+            <br>b. <strong>Arguments:</strong> Berisi serangkaian pendapat/argumen pendukung untuk meyakinkan pembaca.
+            <br>c. <strong>Reiteration:</strong> Penegasan ulang posisi penulis di akhir teks.
+          </p>
+        </div>
+
+        <div class="space-y-2 border-t border-slate-100 pt-4">
+          <h4 class="font-bold text-slate-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span> 2. Narrative Text</h4>
+          <p class="pl-3.5"><strong class="text-slate-800">Tujuan Utama:</strong> Menghibur pembaca dengan kisah fiksi, dongeng, legenda, atau kejadian masa lalu.</p>
+          <p class="pl-3.5"><strong class="text-slate-800">Struktur Teks:</strong>
+            <br>a. <strong>Or
